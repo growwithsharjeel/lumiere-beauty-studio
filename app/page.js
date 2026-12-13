@@ -4,12 +4,36 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 const services = [
-  { name: "Haircut & Styling", price: 35 },
-  { name: "Hair Colour", price: 65 },
-  { name: "Facial Treatment", price: 40 },
-  { name: "Bridal Makeup", price: 120 },
-  { name: "Party Makeup", price: 75 },
-  { name: "Hair Spa", price: 45 },
+  {
+    name: "Haircut & Styling",
+    price: 35,
+    image: "https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=800&q=85",
+  },
+  {
+    name: "Hair Colour",
+    price: 65,
+    image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=85",
+  },
+  {
+    name: "Facial Treatment",
+    price: 40,
+    image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=85",
+  },
+  {
+    name: "Bridal Makeup",
+    price: 120,
+    image: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=800&q=85",
+  },
+  {
+    name: "Party Makeup",
+    price: 75,
+    image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=85",
+  },
+  {
+    name: "Hair Spa",
+    price: 45,
+    image: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=800&q=85",
+  },
 ];
 
 const timeSlots = [
@@ -71,9 +95,7 @@ export default function Home() {
           },
         ]);
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       setSuccess(true);
       setMessage(
@@ -120,7 +142,16 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="hero" id="home">
+        <section
+          className="hero"
+          id="home"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(25,18,14,.42), rgba(25,18,14,.42)), url('https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=2000&q=90')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
           <div className="hero-content">
             <span>WELCOME TO LUMIÈRE</span>
             <h1>Beauty Begins<br />With You.</h1>
@@ -145,6 +176,19 @@ export default function Home() {
           <div className="services-grid">
             {services.map((item) => (
               <div className="service-card" key={item.name}>
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  loading="lazy"
+                  style={{
+                    width: "100%",
+                    height: "230px",
+                    objectFit: "cover",
+                    display: "block",
+                    borderRadius: "8px",
+                    marginBottom: "18px",
+                  }}
+                />
                 <h3>{item.name}</h3>
                 <p>Professional care and attention to detail.</p>
                 <strong>£{item.price}</strong>
@@ -164,7 +208,20 @@ export default function Home() {
         </section>
 
         <section className="about-section" id="about">
-          <div className="about-image" />
+          <div className="about-image">
+            <img
+              src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1100&q=90"
+              alt="Elegant beauty salon interior"
+              loading="lazy"
+              style={{
+                width: "100%",
+                height: "100%",
+                minHeight: "400px",
+                objectFit: "cover",
+                display: "block",
+              }}
+            />
+          </div>
 
           <div className="about-content">
             <span>OUR PHILOSOPHY</span>
@@ -314,4 +371,4 @@ export default function Home() {
       </footer>
     </>
   );
-}
+                    }
