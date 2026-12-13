@@ -32,6 +32,7 @@ export default function Home() {
   const [time, setTime] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
 
   const selectedService = services.find(
     (item) => item.name === service
@@ -39,47 +40,57 @@ export default function Home() {
 
   async function handleBooking(e) {
     e.preventDefault();
+
     setMessage("");
+    setSuccess(false);
 
     if (!name.trim() || !phone.trim() || !date || !time) {
       setMessage("Please complete all fields.");
       return;
     }
 
-    setLoading(true);
-
-    const { data, error } = await supabase
-      .from("appointments")
-      .insert([
-        {
-          customer_name: name.trim(),
-          phone: phone.trim(),
-          service_name: selectedService.name,
-          service_price: selectedService.price,
-          appointment_date: date,
-          appointment_time: time,
-          status: "pending",
-        },
-      ])
-      .select("id")
-      .single();
-
-    setLoading(false);
-
-    if (error) {
-      setMessage("Booking error: " + error.message);
+    if (!selectedService) {
+      setMessage("Please select a valid service.");
       return;
     }
 
-    setMessage(
-      `Your booking request has been submitted! Booking ID: ${data.id}. Status: Pending.`
-    );
+    setLoading(true);
 
-    setName("");
-    setPhone("");
-    setDate("");
-    setTime("");
-    setService(services[0].name);
+    try {
+      const { error } = await supabase
+        .from("appointments")
+        .insert([
+          {
+            customer_name: name.trim(),
+            phone: phone.trim(),
+            service_name: selectedService.name,
+            service_price: selectedService.price,
+            appointment_date: date,
+            appointment_time: time,
+            status: "pending",
+          },
+        ]);
+
+      if (error) {
+        throw error;
+      }
+
+      setSuccess(true);
+      setMessage(
+        "Your appointment request has been submitted successfully! Status: Pending confirmation."
+      );
+
+      setName("");
+      setPhone("");
+      setDate("");
+      setTime("");
+      setService(services[0].name);
+    } catch (error) {
+      setSuccess(false);
+      setMessage("Booking error: " + error.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -154,6 +165,7 @@ export default function Home() {
 
         <section className="about-section" id="about">
           <div className="about-image" />
+
           <div className="about-content">
             <span>OUR PHILOSOPHY</span>
             <h2>Feel Beautiful.<br />Feel Confident.</h2>
@@ -256,7 +268,14 @@ export default function Home() {
             </button>
 
             {message && (
-              <p className="booking-message" role="status">
+              <p
+                className="booking-message"
+                role="status"
+                style={{
+                  color: success ? "green" : "red",
+                  marginTop: "15px",
+                }}
+              >
                 {message}
               </p>
             )}
@@ -280,14 +299,17 @@ export default function Home() {
       <footer id="footer">
         <a href="#home" className="footer-logo">LUMIÈRE</a>
         <p>Luxury Beauty • Hair • Makeup</p>
+
         <div className="footer-links">
           <a href="#home">Home</a>
           <a href="#services">Services</a>
           <a href="#booking">Booking</a>
           <a href="#contact">Contact</a>
         </div>
+
         <p className="copyright">
-          © {new Date().getFullYear()} Lumière Beauty Studio. All rights reserved.
+          © {new Date().getFullYear()} Lumière Beauty Studio.
+          All rights reserved.
         </p>
       </footer>
     </>
