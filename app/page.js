@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
+import { supabase } from "../lib/supabase";
 
 const services = [
   { name: "Haircut & Styling", price: 35, desc: "A beautiful style made just for you." },
@@ -11,8 +13,71 @@ const services = [
   { name: "Hair Spa", price: 45, desc: "Nourishment and care for your hair." }
 ];
 
+const timeSlots = [
+  "10:00 AM", "11:00 AM", "12:00 PM",
+  "01:00 PM", "02:00 PM", "03:00 PM",
+  "04:00 PM", "05:00 PM"
+];
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [serviceName, setServiceName] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const selectedService = services.find(
+    (service) => service.name === serviceName
+  );
+
+  const today = new Date().toLocaleDateString("en-CA");
+
+  async function handleBooking(event) {
+    event.preventDefault();
+    setMessage("");
+
+    if (!selectedService) {
+      setMessage("Please select a service.");
+      return;
+    }
+
+    if (date < today) {
+      setMessage("Please select a future date.");
+      return;
+    }
+
+    setLoading(true);
+
+    const { error } = await supabase
+      .from("appointments")
+      .insert({
+        customer_name: customerName.trim(),
+        phone: phone.trim(),
+        service_name: selectedService.name,
+        service_price: selectedService.price,
+        appointment_date: date,
+        appointment_time: time,
+        status: "pending"
+      });
+
+    setLoading(false);
+
+    if (error) {
+      setMessage("Booking could not be submitted. Please try again.");
+      console.error(error);
+      return;
+    }
+
+    setMessage("Your appointment request has been received! Status: Pending.");
+    setCustomerName("");
+    setPhone("");
+    setServiceName("");
+    setDate("");
+    setTime("");
+  }
 
   return (
     <main>
@@ -62,7 +127,7 @@ export default function Home() {
               <p>{service.desc}</p>
               <div className="service-bottom">
                 <span>From £{service.price}</span>
-                <a href="#booking">BOOK ↗</a>
+                <a href="#booking" onClick={() => setServiceName(service.name)}>BOOK ↗</a>
               </div>
             </article>
           ))}
@@ -84,9 +149,73 @@ export default function Home() {
 
       <section className="booking section" id="booking">
         <p className="eyebrow">YOUR TIME, YOUR MOMENT</p>
-        <h2>Ready for a little<br /><em>you time?</em></h2>
-        <p>Request your appointment and our team will get back to you to confirm availability.</p>
-        <a className="gold-button" href="#contact">REQUEST AN APPOINTMENT</a>
+        <h2>Request an<br /><em>appointment.</em></h2>
+        <p>Choose your service and preferred appointment time.</p>
+
+        <form className="booking-form" onSubmit={handleBooking}>
+          <label>Your Name</label>
+          <input
+            type="text"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Enter your full name"
+            required
+          />
+
+          <label>Phone Number</label>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="Enter your phone number"
+            required
+          />
+
+          <label>Select Service</label>
+          <select
+            value={serviceName}
+            onChange={(e) => setServiceName(e.target.value)}
+            required
+          >
+            <option value="">Choose a service</option>
+            {services.map((service) => (
+              <option key={service.name} value={service.name}>
+                {service.name} — £{service.price}
+              </option>
+            ))}
+          </select>
+
+          {selectedService && (
+            <p>Selected service price: £{selectedService.price}</p>
+          )}
+
+          <label>Appointment Date</label>
+          <input
+            type="date"
+            value={date}
+            min={today}
+            onChange={(e) => setDate(e.target.value)}
+            required
+          />
+
+          <label>Preferred Time</label>
+          <select
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            required
+          >
+            <option value="">Choose a time</option>
+            {timeSlots.map((slot) => (
+              <option key={slot} value={slot}>{slot}</option>
+            ))}
+          </select>
+
+          <button className="gold-button" type="submit" disabled={loading}>
+            {loading ? "SUBMITTING..." : "SUBMIT BOOKING REQUEST"}
+          </button>
+
+          {message && <p role="status">{message}</p>}
+        </form>
       </section>
 
       <footer id="contact">
@@ -102,5 +231,4 @@ export default function Home() {
       </footer>
     </main>
   );
-}
-
+          }
