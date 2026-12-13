@@ -60,7 +60,7 @@ export default function Home() {
         service_price: selectedService.price,
         appointment_date: date,
         appointment_time: time,
-        status: "pending"
+    
       });
 
     setLoading(false);
